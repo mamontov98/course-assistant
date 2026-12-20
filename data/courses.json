@@ -1,0 +1,22 @@
+[
+    {
+        "name": "AI-Driven Programming",
+        "lecturer": "Keren Kalif",
+        "credits": 3
+    },
+    {
+        "name": "Data Structures",
+        "lecturer": "Dr. Cohen",
+        "credits": 4
+    },
+    {
+        "name": "Algorithms",
+        "lecturer": "Dr. Levi",
+        "credits": 4
+    },
+    {
+        "name": "Machine Learning",
+        "lecturer": "Dr. Smith",
+        "credits": 3
+    }
+]
