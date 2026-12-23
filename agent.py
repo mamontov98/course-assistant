@@ -38,6 +38,7 @@ REQUESTS = {
     "2": "Add the course Ethics, lecturer Dr. David Shtater, 2 credits",
     "3": "Add an assignment 'Homework 1' to the Ethics course, due 15.1, weight 10",
     "4": "Add the Ethics course again",
+    "4b": "Add the course Ethics again, lecturer Dr. David Shtater, 2 credits",
     "5": "Add an assignment 'Exercise 1' to the Operating Systems course, due 20.1, weight 5",
     "6": "What do I need to submit in the coming month?",
 }
