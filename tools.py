@@ -9,11 +9,17 @@ DATA_DIR = Path(__file__).parent / "data"
 
 
 def get_today() -> str:
-    """Use this tool when you need to know today's date."""
+    """Return today's date as YYYY-MM-DD.
+    Use this tool when the user gives a date without a year, or a relative date
+    such as "tomorrow" or "next week".
+    """
     return date.today().isoformat()
 
 def get_courses() -> list | str:
-    """Use this tool when you need to get all registered courses."""
+    """Return all registered courses: name, lecturer, credits.
+    Use this tool when the user asks about their courses, or when you need
+    the exact name of a course.
+    """
     try:
         with open(DATA_DIR / "courses.json", "r", encoding="utf-8") as file:
             return json.load(file)
@@ -25,7 +31,10 @@ def get_courses() -> list | str:
 
 
 def get_assignments(course_name: str) -> list | str:
-    """Use this tool when you need to get all assignments for a specific course."""
+    """Return the assignments of one course, with due dates and weights.
+    Use this tool when the user asks about the assignments of a specific course.
+    course_name must be the exact name, as returned by get_courses.
+    """
 
     courses = get_courses()
 
@@ -40,7 +49,8 @@ def get_assignments(course_name: str) -> list | str:
             break
 
     if not course_exists:
-        return f"Course '{course_name}' not found."
+        available_courses = ", ".join(course.get("name", "") for course in courses)
+        return f"Course '{course_name}' not found. Available courses: {available_courses}"
 
 
     try:
@@ -62,7 +72,10 @@ def get_assignments(course_name: str) -> list | str:
 
 
 def get_upcoming_deadlines(days: int) -> list | str:
-    """Use this tool when you need to find assignments due within the next specified number of days."""
+    """Return the assignments of all courses that are due from today
+    until the given number of days from now, sorted by date.
+    Use this tool when the user asks what is due soon, this week or this month.
+    """
 
     if days < 0:
         return "Number of days cannot be negative."
@@ -82,7 +95,7 @@ def get_upcoming_deadlines(days: int) -> list | str:
             if due_date >= today and due_date <= end_date:
                 result.append(assignment)
 
-        return result
+        return sorted(result, key=lambda assignment: assignment["due"])
 
     except FileNotFoundError:
         return "Assignments file not found."
@@ -94,7 +107,14 @@ def get_upcoming_deadlines(days: int) -> list | str:
 
 
 def add_course(name: str, lecturer: str, credits: int) -> str:
-    """Use this tool when the user wants to add a new course."""
+    """Add a new course to the course list.
+    Use this tool only when the user explicitly asks to add a course.
+    """
+
+    if not name.strip():
+        return "Course name cannot be empty."
+    if credits <= 0:
+        return "Credits must be a positive number."
 
     courses = get_courses()
 
@@ -120,9 +140,15 @@ def add_course(name: str, lecturer: str, credits: int) -> str:
 
 
 def add_assignment(course_name: str, title: str, due_date: str, weight: int) -> str:
-    """Use this tool to add a new assignment to a course.
-    The due date must be in YYYY-MM-DD format.
+    """Add a new assignment to a course.
+    Use this tool only when the user explicitly asks to add an assignment.
+    course_name must be the exact name, as returned by get_courses.
+    The due date must be a full date in YYYY-MM-DD format.
+    weight is the percentage of the final grade, 0 to 100.
     """
+
+    if not 0 <= weight <= 100:
+        return "Weight must be between 0 and 100."
 
     try:
         date.fromisoformat(due_date)
@@ -155,7 +181,10 @@ def add_assignment(course_name: str, title: str, due_date: str, weight: int) -> 
 
 
 def add_note(course_name: str, note: str) -> str:
-    """Use this tool when the user wants to save a note for a specific course."""
+    """Save a free-text note about a course.
+    Use this tool when the user wants to remember something about a course
+    that is not an assignment.
+    """
 
     notes_file = DATA_DIR / "notes.json"
 
@@ -171,7 +200,8 @@ def add_note(course_name: str, note: str) -> str:
 
         new_note = {
             "course": course_name,
-            "note": note
+            "note": note,
+            "created": date.today().isoformat()
         }
 
         notes.append(new_note)
