@@ -18,5 +18,10 @@
         "name": "Machine Learning",
         "lecturer": "Dr. Smith",
         "credits": 3
+    },
+    {
+        "name": "Ethics",
+        "lecturer": "Dr. David Shtater",
+        "credits": 2
     }
 ]
