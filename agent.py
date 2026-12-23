@@ -16,11 +16,13 @@ from tools import (
 
 load_dotenv(override=True)
 
-MODEL = os.getenv("MODEL", "claude-sonnet-4-6")
+MODEL = os.getenv("MODEL", "claude-sonnet-4-5")
 
 SYSTEM_PROMPT = """You are a course assistant for a student.
 You manage courses, assignments and notes, using only the tools you were given.
 Never invent data: if you need information, get it from a tool.
+Never add a course that already exists.
+Never add an assignment to a course that does not exist.
 Answer briefly."""
 
 TOOLS = [

@@ -7,7 +7,7 @@ from tools import get_assignments, get_courses, get_today
 
 load_dotenv(override=True)
 
-MODEL = os.getenv("MODEL", "claude-sonnet-4-6")
+MODEL = os.getenv("MODEL", "claude-sonnet-4-5")
 
 tools = [
     {
