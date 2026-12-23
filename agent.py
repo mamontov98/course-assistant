@@ -41,6 +41,8 @@ REQUESTS = {
     "4b": "Add the course Ethics again, lecturer Dr. David Shtater, 2 credits",
     "5": "Add an assignment 'Exercise 1' to the Operating Systems course, due 20.1, weight 5",
     "6": "What do I need to submit in the coming month?",
+    "7": "What are the assignments in the AI-Driven Programming course?",
+    "8": "And when is the first one due?",
 }
 
 agent = create_agent (
