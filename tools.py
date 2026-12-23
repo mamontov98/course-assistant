@@ -1,13 +1,14 @@
 import json
+
 from datetime import date, timedelta
 from pathlib import Path
-
+from langchain_core.tools import tool
 
 
 DATA_DIR = Path(__file__).parent / "data"
 
 
-
+@tool
 def get_today() -> str:
     """Return today's date as YYYY-MM-DD.
     Use this tool when the user gives a date without a year, or a relative date
@@ -24,7 +25,7 @@ def load_courses() -> list | str:
     except json.JSONDecodeError:
         return "Invalid JSON format in courses file."
 
-
+@tool
 def get_courses() -> list | str:
     """Return all registered courses: name, lecturer, credits.
     Use this tool when the user asks about their courses, or when you need
@@ -32,8 +33,7 @@ def get_courses() -> list | str:
     """
     return load_courses()
 
-
-
+@tool
 def get_assignments(course_name: str) -> list | str:
     """Return the assignments of one course, with due dates and weights.
     Use this tool when the user asks about the assignments of a specific course.
@@ -74,7 +74,7 @@ def get_assignments(course_name: str) -> list | str:
     except json.JSONDecodeError:
         return "Invalid JSON format in assignments file."
 
-
+@tool
 def get_upcoming_deadlines(days: int) -> list | str:
     """Return the assignments of all courses that are due from today
     until the given number of days from now, sorted by date.
@@ -108,8 +108,7 @@ def get_upcoming_deadlines(days: int) -> list | str:
     except ValueError:
         return "Invalid date format in assignments file."    
 
-
-
+@tool
 def add_course(name: str, lecturer: str, credits: int) -> str:
     """Add a new course to the course list.
     Use this tool only when the user explicitly asks to add a course.
@@ -142,7 +141,7 @@ def add_course(name: str, lecturer: str, credits: int) -> str:
     except OSError:
         return "Failed to save the course."
 
-
+@tool
 def add_assignment(course_name: str, title: str, due_date: str, weight: int) -> str:
     """Add a new assignment to a course.
     Use this tool only when the user explicitly asks to add an assignment.
@@ -183,7 +182,7 @@ def add_assignment(course_name: str, title: str, due_date: str, weight: int) -> 
     except OSError:
         return "Failed to save the assignment."
 
-
+@tool
 def add_note(course_name: str, note: str) -> str:
     """Save a free-text note about a course.
     Use this tool when the user wants to remember something about a course
@@ -224,22 +223,23 @@ if __name__ == "__main__":
 
     print("Testing tools.py functions:")
     print("-----------------------------")
-    print("Today's date: ", get_today())
+    print("Today's date: ", get_today.invoke({}))
     print("-----------------------------")
-    print("Registered courses: ", get_courses())
+    print("Registered courses: ", get_courses.invoke({}))
     print("-----------------------------")
-    print("Assignments for 'AI-Driven Programming': ", get_assignments("AI-Driven Programming"))
-    print("Assignments for 'Data Structures': ", get_assignments("Data Structures"))
-    print("Assignments for 'Operating Systems': ", get_assignments("Operating Systems"))
+    print("Assignments for 'AI-Driven Programming': ", get_assignments.invoke({"course_name": "AI-Driven Programming"}))
+    print("Assignments for 'Data Structures': ", get_assignments.invoke({"course_name": "Data Structures"}))
+    print("Assignments for 'Operating Systems': ", get_assignments.invoke({"course_name": "Operating Systems"}))
     print("-----------------------------")
-    print("Upcoming deadlines in 7 days: ", get_upcoming_deadlines(7))
-    print("Upcoming deadlines in 30 days: ", get_upcoming_deadlines(30))
-    print("Upcoming deadlines in -5 days: ", get_upcoming_deadlines(-5))
+    print("Upcoming deadlines in 7 days: ", get_upcoming_deadlines.invoke({"days": 7}))
+    print("Upcoming deadlines in 30 days: ", get_upcoming_deadlines.invoke({"days": 30}))
+    print("Upcoming deadlines in -5 days: ", get_upcoming_deadlines.invoke({"days": -5}))
     print("-----------------------------")
-    #print("Adding a new course: ", add_course("Machine Learning", "yossi", 3))    print("Updated courses: ", get_courses())
+    #print("Adding a new course: ", add_course("Machine Learning", "yossi", 3))
+    print("Updated courses: ", get_courses.invoke({}))
     print("-----------------------------")
 
     #print("Adding a new assignment: ", add_assignment("Machine Learning", "hw 1", "2027-01-10", 30))
-    print("Updated assignments for 'Machine Learning': ", get_assignments("Machine Learning"))
+    print("Updated assignments for 'Machine Learning': ", get_assignments.invoke({"course_name": "Machine Learning"}))
     print("-----------------------------")
     #print("Adding a new note: ", add_note("Machine Learning", "check notes before test"))
