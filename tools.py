@@ -123,7 +123,10 @@ def add_course(name: str, lecturer: str, credits: int) -> str:
 
     if isinstance(courses, str):
         return courses
-
+    for course in courses:
+        if course["name"] == name:
+            return f"Course '{name}' already exists. It was not added."
+        
     new_course = {
         "name": name,
         "lecturer": lecturer,
@@ -152,7 +155,14 @@ def add_assignment(course_name: str, title: str, due_date: str, weight: int) -> 
 
     if not 0 <= weight <= 100:
         return "Weight must be between 0 and 100."
+    courses = load_courses()
 
+    if isinstance(courses, str):
+        return courses
+    course_names = [course["name"] for course in courses]
+
+    if course_name not in course_names:
+        return f"Course '{course_name}' does not exist. The assignment was not added."
     try:
         date.fromisoformat(due_date)
 
