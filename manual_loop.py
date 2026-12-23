@@ -103,6 +103,18 @@ tools_impls = {
 
 client = Anthropic()
 
+# WHY THIS EXISTS: the local model (qwen3.8-27b) once answered "Done! Added..."
+# without calling add_course, so nothing was saved. This prompt tells it not to
+# report a save before the tool succeeds. It is meant to lower the risk, not a guarantee.
+# TO REMOVE: delete SYSTEM_PROMPT and the "system=SYSTEM_PROMPT" argument
+# in run_with_tools. Nothing else depends on it.
+SYSTEM_PROMPT = (
+    "You are a course assistant. "
+    "Course data changes only when you call a tool. "
+    "Never say that something was added or saved unless a tool call "
+    "in this conversation returned success."
+)
+
 def run_with_tools(user_massage: str) -> str:
     messages = [{"role": "user", "content": user_massage}]
     llm_calls = 0
@@ -110,7 +122,8 @@ def run_with_tools(user_massage: str) -> str:
 
     while True:
         response = client.messages.create(
-            model=MODEL, max_tokens=4096, tools=tools, messages=messages)
+            model=MODEL, max_tokens=4096, system=SYSTEM_PROMPT,
+            tools=tools, messages=messages)
         llm_calls += 1
         total_input_tokens += response.usage.input_tokens
 
@@ -137,7 +150,7 @@ def run_with_tools(user_massage: str) -> str:
 
 if __name__ == "__main__":
     print("MODEL:", MODEL)
-    for question in ["אילו קורסים אני לומד?",
-                     "כמה מטלות יש לי בסך הכול, בכל הקורסים?"]:
+    for question in ["Which courses am I taking?",
+                     "How many assignments do I have in total, across all courses?"]:
         print("\nUSER:", question)
         print("ANSWER:", run_with_tools(question))
