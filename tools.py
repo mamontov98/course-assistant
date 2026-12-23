@@ -15,11 +15,7 @@ def get_today() -> str:
     """
     return date.today().isoformat()
 
-def get_courses() -> list | str:
-    """Return all registered courses: name, lecturer, credits.
-    Use this tool when the user asks about their courses, or when you need
-    the exact name of a course.
-    """
+def load_courses() -> list | str:
     try:
         with open(DATA_DIR / "courses.json", "r", encoding="utf-8") as file:
             return json.load(file)
@@ -29,6 +25,14 @@ def get_courses() -> list | str:
         return "Invalid JSON format in courses file."
 
 
+def get_courses() -> list | str:
+    """Return all registered courses: name, lecturer, credits.
+    Use this tool when the user asks about their courses, or when you need
+    the exact name of a course.
+    """
+    return load_courses()
+
+
 
 def get_assignments(course_name: str) -> list | str:
     """Return the assignments of one course, with due dates and weights.
@@ -36,7 +40,7 @@ def get_assignments(course_name: str) -> list | str:
     course_name must be the exact name, as returned by get_courses.
     """
 
-    courses = get_courses()
+    courses = load_courses()
 
     if isinstance(courses, str):
         return courses  # Return the error message if courses could not be loaded
@@ -116,7 +120,7 @@ def add_course(name: str, lecturer: str, credits: int) -> str:
     if credits <= 0:
         return "Credits must be a positive number."
 
-    courses = get_courses()
+    courses = load_courses()
 
     if isinstance(courses, str):
         return courses
