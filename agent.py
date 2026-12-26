@@ -16,7 +16,7 @@ from tools import (
 
 load_dotenv(override=True)
 
-MODEL = os.getenv("MODEL", "claude-sonnet-4-5")
+MODEL = os.getenv("MODEL", "claude-sonnet-4-6")
 
 SYSTEM_PROMPT = """You are a course assistant for a student.
 You manage courses, assignments and notes, using only the tools you were given.

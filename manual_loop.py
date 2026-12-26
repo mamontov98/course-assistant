@@ -7,7 +7,7 @@ from tools import get_assignments, get_courses, get_today
 
 load_dotenv(override=True)
 
-MODEL = os.getenv("MODEL", "claude-sonnet-4-5")
+MODEL = os.getenv("MODEL", "claude-sonnet-4-6")
 
 tools = [
     {
@@ -47,8 +47,7 @@ def run_with_tools(user_massage: str) -> str:
     total_input_tokens = 0
 
     while True:
-        response = client.messages.create(
-            model=MODEL, max_tokens=4096, tools=tools, messages=messages)
+        response = client.messages.create(model=MODEL, max_tokens=4096, tools=tools, messages=messages)
         llm_calls += 1
         total_input_tokens += response.usage.input_tokens
 
