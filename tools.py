@@ -99,7 +99,7 @@ def get_upcoming_deadlines(days: int) -> list | str:
             if due_date >= today and due_date <= end_date:
                 result.append(assignment)
 
-        return sorted(result, key=lambda assignment: assignment["due"])
+        return sorted(result,key=lambda assignment: date.fromisoformat(assignment["due"]))
 
     except FileNotFoundError:
         return "Assignments file not found."
