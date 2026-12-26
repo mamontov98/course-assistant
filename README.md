@@ -26,7 +26,7 @@ On Mac, use `python3` in the first command.
 
 Copy `.env.example` to `.env` and fill in one option:
 
-- **Claude API:** set `ANTHROPIC_API_KEY`. The default model is `claude-sonnet-4-5`.
+- **Claude API:** set `ANTHROPIC_API_KEY`. The default model is `claude-sonnet-4-6`.
 - **Local model (LM Studio):** use the three lines of option 2, and start the local server on port 1235.
 
 The `.env` file is not uploaded to git.
@@ -48,7 +48,7 @@ python agent.py 1 6
 `manual_loop.py` calls the tools as regular functions, so it stopped working when `@tool` was added in stage 3. To run the stage 2 version:
 
 ```
-git checkout 857f177
+git checkout 5310fa9
 python manual_loop.py
 git checkout main
 ```
