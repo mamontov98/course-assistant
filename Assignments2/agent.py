@@ -1,6 +1,6 @@
 import sys
 import asyncio
-
+from pathlib import Path
 from langchain.mcp import MCPAdapter
 from langchain_anthropic import ChatAnthropic
 from langchain.agents import create_agent
@@ -27,7 +27,17 @@ REQUESTS = {
 }
 async def run_with_mcp():
 
-    async with MCPAdapter("http://localhost:8001/mcp") as adapter:
+
+    server_path = Path(__file__).parent / "mcp_server.py"
+    config = {
+        "mcpServers": {
+            "courses": {
+                "command": sys.executable,
+                "args": [str(server_path), "stdio"]
+            }
+        }
+    }
+    async with MCPAdapter(config) as adapter:
         tools = await adapter.list_tools()
 
         model = ChatAnthropic(model="claude-sonnet-4-6")

@@ -1,3 +1,4 @@
+import sys
 import json
 from datetime import date, timedelta
 from pathlib import Path
@@ -242,11 +243,12 @@ def add_note(course_name: str, note: str) -> str:
 
 
 if __name__ == "__main__":
-    mcp.run(
-        transport="streamable-http",
-        host="localhost",
-        port=8001
-    )
+    transport = sys.argv[1] if len(sys.argv) > 1 else "streamable-http"
+
+    if transport == "stdio":
+        mcp.run(transport="stdio")
+    else:
+        mcp.run(transport="streamable-http", host="localhost", port=8001)
 
 
 
