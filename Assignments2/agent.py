@@ -25,7 +25,7 @@ REQUESTS = {
     "5": "Add an assignment 'Exercise 1' to the Operating Systems course, due 20.1, weight 5",
     "6": "What do I need to submit in the coming month?",
 }
-async def run_with_mcp(user_message: str):
+async def run_with_mcp():
 
     async with MCPAdapter("http://localhost:8001/mcp") as adapter:
         tools = await adapter.list_tools()
@@ -33,27 +33,31 @@ async def run_with_mcp(user_message: str):
         model = ChatAnthropic(model="claude-sonnet-4-6")
 
         agent = create_agent(model, tools, system_prompt=SYSTEM_PROMPT)
+        
+        messages = []
 
-        print(f"User: {user_message}\n")
+        while True:
+            user_message = input("\nYou: ")
 
-        response = await agent.ainvoke({
-            "messages": [
-                {"role": "user", "content": user_message}
-            ]
-        })
+            if user_message.lower() in ["exit", "quit"]:
+                break
 
-        for message in response["messages"]:
-            if message.type == "ai":
-                for call in message.tool_calls:
-                    print(f"Tool name: {call['name']}")
-                    print(f"Tool arguments: {call['args']}")
+            messages.append({"role": "user", "content": user_message})    
 
-        print(f"\nLLM: {response['messages'][-1].content}")
+            print(f"Messages sent: {len(messages)}")
+
+            response = await agent.ainvoke({"messages": messages})
+
+            messages = response["messages"]
+
+            for message in messages:
+                if message.type == "ai":
+                    for call in message.tool_calls:
+                        print(f"Tool name: {call['name']}")
+                        print(f"Tool arguments: {call['args']}")
+
+            print(f"\nLLM: {messages[-1].content}\n")
 
 
 if __name__ == "__main__":
-    for number in sys.argv[1:]:
-        if number in REQUESTS:
-            asyncio.run(run_with_mcp(REQUESTS[number]))
-        else:
-            print(f"Unknown request: {number}")
+    asyncio.run(run_with_mcp())
