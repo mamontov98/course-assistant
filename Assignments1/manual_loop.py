@@ -64,7 +64,7 @@ def run_with_tools(user_massage: str) -> str:
         messages.append({"role": "assistant", "content": response.content})
         tool_results = []
         for block in tool_uses:
-            result = tools_impls[block.name](**block.input)
+            result = tools_impls[block.name].invoke(block.input)
             tool_results.append({
                 "type": "tool_result",
                 "tool_use_id": block.id,
